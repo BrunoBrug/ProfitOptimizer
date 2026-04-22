@@ -1,0 +1,58 @@
+package com.profitoptimizer.api.service;
+
+import io.jsonwebtoken.*;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
+import java.util.Map;
+
+@Service
+public class TokenService {
+
+    private final SecretKey key;
+    private final long accessExpiryMinutes;
+
+    public TokenService(
+            @Value("${app.jwt.secret}") String secret,
+            @Value("${app.jwt.access-token-expiry-minutes}") long accessExpiryMinutes) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.accessExpiryMinutes = accessExpiryMinutes;
+    }
+
+    public String generateAccessToken(Long userId, Long orgId, String role) {
+        Instant now = Instant.now();
+        return Jwts.builder()
+                .subject(String.valueOf(userId))
+                .claims(Map.of("orgId", orgId, "role", role))
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(accessExpiryMinutes, ChronoUnit.MINUTES)))
+                .signWith(key)
+                .compact();
+    }
+
+    public Claims parseToken(String token) {
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+    }
+
+    public Long extractUserId(Claims claims) {
+        return Long.parseLong(claims.getSubject());
+    }
+
+    public Long extractOrgId(Claims claims) {
+        return claims.get("orgId", Long.class);
+    }
+
+    public String extractRole(Claims claims) {
+        return claims.get("role", String.class);
+    }
+}
