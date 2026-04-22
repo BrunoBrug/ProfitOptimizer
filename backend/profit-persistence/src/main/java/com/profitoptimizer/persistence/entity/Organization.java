@@ -1,0 +1,48 @@
+package com.profitoptimizer.persistence.entity;
+
+import jakarta.persistence.*;
+import java.time.Instant;
+
+@Entity
+@Table(name = "organizations")
+public class Organization {
+
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(name = "plan_tier", nullable = false)
+    private String planTier = "trial";
+
+    @Column(nullable = false)
+    private String timezone = "America/Sao_Paulo";
+
+    @Column(name = "fiscal_regime", nullable = false)
+    private String fiscalRegime = "simples_nacional";
+
+    @Column(nullable = false)
+    private String currency = "BRL";
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt = Instant.now();
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt = Instant.now();
+
+    @PreUpdate
+    void onUpdate() { this.updatedAt = Instant.now(); }
+
+    public Long getId() { return id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getPlanTier() { return planTier; }
+    public String getTimezone() { return timezone; }
+    public void setTimezone(String timezone) { this.timezone = timezone; }
+    public String getFiscalRegime() { return fiscalRegime; }
+    public void setFiscalRegime(String fiscalRegime) { this.fiscalRegime = fiscalRegime; }
+    public String getCurrency() { return currency; }
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
+}
