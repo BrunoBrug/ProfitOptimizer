@@ -23,7 +23,10 @@ public class RefreshToken {
     private boolean revoked = false;
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt = Instant.now();
+    private Instant createdAt;
+
+    @PrePersist
+    protected void onCreate() { this.createdAt = Instant.now(); }
 
     public Long getId() { return id; }
     public Long getUserId() { return userId; }
@@ -34,4 +37,5 @@ public class RefreshToken {
     public void setExpiresAt(Instant t) { this.expiresAt = t; }
     public boolean isRevoked() { return revoked; }
     public void setRevoked(boolean revoked) { this.revoked = revoked; }
+    public Instant getCreatedAt() { return createdAt; }
 }

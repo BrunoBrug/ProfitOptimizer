@@ -21,9 +21,15 @@ public class OrganizationMember {
     private Role role = Role.analyst;
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt = Instant.now();
+    private Instant createdAt;
+
+    @Column(name = "invited_by")
+    private Long invitedBy;
 
     public enum Role { owner, admin, analyst, viewer }
+
+    @PrePersist
+    protected void onCreate() { this.createdAt = Instant.now(); }
 
     public Long getId() { return id; }
     public Long getOrgId() { return orgId; }
@@ -33,4 +39,6 @@ public class OrganizationMember {
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
     public Instant getCreatedAt() { return createdAt; }
+    public Long getInvitedBy() { return invitedBy; }
+    public void setInvitedBy(Long invitedBy) { this.invitedBy = invitedBy; }
 }

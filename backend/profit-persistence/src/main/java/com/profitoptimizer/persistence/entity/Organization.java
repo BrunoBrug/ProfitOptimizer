@@ -26,23 +26,32 @@ public class Organization {
     private String currency = "BRL";
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt = Instant.now();
+    private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
-    private Instant updatedAt = Instant.now();
+    private Instant updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        Instant now = Instant.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
 
     @PreUpdate
-    void onUpdate() { this.updatedAt = Instant.now(); }
+    protected void onUpdate() { this.updatedAt = Instant.now(); }
 
     public Long getId() { return id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getPlanTier() { return planTier; }
+    public void setPlanTier(String planTier) { this.planTier = planTier; }
     public String getTimezone() { return timezone; }
     public void setTimezone(String timezone) { this.timezone = timezone; }
     public String getFiscalRegime() { return fiscalRegime; }
     public void setFiscalRegime(String fiscalRegime) { this.fiscalRegime = fiscalRegime; }
     public String getCurrency() { return currency; }
+    public void setCurrency(String currency) { this.currency = currency; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }
