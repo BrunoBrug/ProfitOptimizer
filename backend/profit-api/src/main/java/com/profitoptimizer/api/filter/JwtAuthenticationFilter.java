@@ -3,6 +3,7 @@ package com.profitoptimizer.api.filter;
 import com.profitoptimizer.api.service.TokenService;
 import com.profitoptimizer.shared.TenantContextHolder;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,7 +44,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             userId, null,
                             List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase(java.util.Locale.ROOT))));
                     SecurityContextHolder.getContext().setAuthentication(auth);
-                } catch (RuntimeException ignored) {
+                } catch (JwtException | IllegalStateException | NumberFormatException ignored) {
                     SecurityContextHolder.clearContext();
                 }
             }

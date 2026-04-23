@@ -57,6 +57,8 @@ public class TokenService {
     }
 
     public String extractRole(Claims claims) {
-        return claims.get("role", String.class);
+        String role = claims.get("role", String.class);
+        if (role == null) throw new IllegalStateException("role claim missing");
+        return role;
     }
 }
