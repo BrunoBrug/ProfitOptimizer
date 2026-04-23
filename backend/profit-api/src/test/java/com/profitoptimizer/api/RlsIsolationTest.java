@@ -7,10 +7,10 @@ import com.profitoptimizer.persistence.repository.OrganizationRepository;
 import com.profitoptimizer.persistence.repository.UserRepository;
 import com.profitoptimizer.persistence.entity.User;
 import com.profitoptimizer.shared.TenantContextHolder;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -23,16 +23,24 @@ class RlsIsolationTest extends BaseIntegrationTest {
     @Autowired UserRepository userRepo;
     @Autowired PasswordEncoder encoder;
 
+    @AfterEach
+    void cleanup() {
+        TenantContextHolder.clear();
+        memberRepo.deleteAll();
+        userRepo.deleteAll();
+        orgRepo.deleteAll();
+    }
+
     @Test
-    @Transactional
     void orgA_cannot_see_orgB_members() {
+        // Arrange: two orgs, one member each (auto-committed via JPA repo default @Transactional)
         Organization orgA = new Organization(); orgA.setName("Org A");
         Organization orgB = new Organization(); orgB.setName("Org B");
         orgRepo.saveAll(List.of(orgA, orgB));
 
-        User userA = new User(); userA.setEmail("a@test.com");
+        User userA = new User(); userA.setEmail("a@rls.test");
         userA.setPasswordHash(encoder.encode("pass")); userA.setName("User A");
-        User userB = new User(); userB.setEmail("b@test.com");
+        User userB = new User(); userB.setEmail("b@rls.test");
         userB.setPasswordHash(encoder.encode("pass")); userB.setName("User B");
         userRepo.saveAll(List.of(userA, userB));
 
@@ -42,12 +50,16 @@ class RlsIsolationTest extends BaseIntegrationTest {
         mB.setOrgId(orgB.getId()); mB.setUserId(userB.getId());
         memberRepo.saveAll(List.of(mA, mB));
 
-        TenantContextHolder.set(orgA.getId());
-        List<OrganizationMember> visible = memberRepo.findAll();
+        // Act: tenant context set before findAll() — Aspect fires inside findAll()'s own transaction
+        try {
+            TenantContextHolder.set(orgA.getId());
+            List<OrganizationMember> visible = memberRepo.findAll();
 
-        assertThat(visible).hasSize(1);
-        assertThat(visible.get(0).getOrgId()).isEqualTo(orgA.getId());
-
-        TenantContextHolder.clear();
+            // Assert: RLS filters to only orgA's member
+            assertThat(visible).hasSize(1);
+            assertThat(visible.get(0).getOrgId()).isEqualTo(orgA.getId());
+        } finally {
+            TenantContextHolder.clear();
+        }
     }
 }
