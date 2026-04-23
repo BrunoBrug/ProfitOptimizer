@@ -10,7 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
-import java.util.Map;
 
 @Service
 public class TokenService {
@@ -29,7 +28,8 @@ public class TokenService {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(String.valueOf(userId))
-                .claims(Map.of("orgId", orgId, "role", role))
+                .claim("orgId", orgId)
+                .claim("role", role)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(accessExpiryMinutes, ChronoUnit.MINUTES)))
                 .signWith(key)
@@ -49,7 +49,11 @@ public class TokenService {
     }
 
     public Long extractOrgId(Claims claims) {
-        return claims.get("orgId", Long.class);
+        Object raw = claims.get("orgId");
+        if (raw instanceof Long l) return l;
+        if (raw instanceof Integer i) return i.longValue();
+        throw new IllegalStateException("orgId claim missing or unexpected type: "
+                + (raw == null ? "null" : raw.getClass().getName()));
     }
 
     public String extractRole(Claims claims) {

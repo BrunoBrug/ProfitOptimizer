@@ -3,7 +3,6 @@ package com.profitoptimizer.api.filter;
 import com.profitoptimizer.api.service.TokenService;
 import com.profitoptimizer.shared.TenantContextHolder;
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,25 +30,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
         String header = request.getHeader("Authorization");
-        if (header != null && header.startsWith("Bearer ")) {
-            String token = header.substring(7);
-            try {
-                Claims claims = tokenService.parseToken(token);
-                Long userId = tokenService.extractUserId(claims);
-                Long orgId  = tokenService.extractOrgId(claims);
-                String role = tokenService.extractRole(claims);
-
-                TenantContextHolder.set(orgId);
-
-                var auth = new UsernamePasswordAuthenticationToken(
-                        userId, null,
-                        List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase())));
-                SecurityContextHolder.getContext().setAuthentication(auth);
-            } catch (JwtException ignored) {
-                // invalid token — request proceeds unauthenticated
-            }
-        }
         try {
+            if (header != null && header.startsWith("Bearer ")) {
+                String token = header.substring(7);
+                try {
+                    Claims claims = tokenService.parseToken(token);
+                    Long userId = tokenService.extractUserId(claims);
+                    Long orgId  = tokenService.extractOrgId(claims);
+                    String role = tokenService.extractRole(claims);
+                    TenantContextHolder.set(orgId);
+                    var auth = new UsernamePasswordAuthenticationToken(
+                            userId, null,
+                            List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase(java.util.Locale.ROOT))));
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                } catch (RuntimeException ignored) {
+                    SecurityContextHolder.clearContext();
+                }
+            }
             chain.doFilter(request, response);
         } finally {
             TenantContextHolder.clear();
