@@ -50,19 +50,19 @@ public class AuthService {
         user.setEmail(req.email());
         user.setPasswordHash(encoder.encode(req.password()));
         user.setName(req.name());
-        userRepo.save(user);
+        User savedUser = userRepo.save(user);
 
         Organization org = new Organization();
         org.setName(req.organizationName());
-        orgRepo.save(org);
+        Organization savedOrg = orgRepo.save(org);
 
         OrganizationMember member = new OrganizationMember();
-        member.setOrgId(org.getId());
-        member.setUserId(user.getId());
+        member.setOrgId(savedOrg.getId());
+        member.setUserId(savedUser.getId());
         member.setRole(OrganizationMember.Role.owner);
-        memberRepo.save(member);
+        OrganizationMember savedMember = memberRepo.save(member);
 
-        return buildAuthResponse(user, org.getId(), "owner");
+        return buildAuthResponse(savedUser, savedOrg.getId(), "owner");
     }
 
     @Transactional
@@ -75,13 +75,15 @@ public class AuthService {
         }
 
         user.setLastLoginAt(Instant.now());
-        userRepo.save(user);
+        User savedUser = userRepo.save(user);
 
-        OrganizationMember member = memberRepo.findByUserId(user.getId()).stream()
+        tokenRepo.revokeAllByUserId(savedUser.getId());
+
+        OrganizationMember member = memberRepo.findByUserId(savedUser.getId()).stream()
                 .findFirst()
                 .orElseThrow(() -> ApiException.unauthorized("Usuário sem organização"));
 
-        return buildAuthResponse(user, member.getOrgId(), member.getRole().name());
+        return buildAuthResponse(savedUser, member.getOrgId(), member.getRole().name());
     }
 
     private AuthResponse buildAuthResponse(User user, Long orgId, String role) {
@@ -108,9 +110,9 @@ public class AuthService {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] hash = md.digest(input.getBytes(StandardCharsets.UTF_8));
-            return Base64.getEncoder().encodeToString(hash);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
         }
     }
 }
