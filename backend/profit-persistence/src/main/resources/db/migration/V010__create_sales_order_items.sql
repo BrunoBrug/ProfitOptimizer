@@ -14,4 +14,4 @@ CREATE TABLE sales_order_items (
 SELECT create_hypertable('sales_order_items', 'order_date');
 ALTER TABLE sales_order_items ENABLE ROW LEVEL SECURITY;
 CREATE POLICY sales_items_tenant ON sales_order_items
-    USING (org_id = current_setting('app.current_org_id', TRUE)::BIGINT);
+    USING (org_id = NULLIF(current_setting('app.current_org_id', TRUE), '')::BIGINT);

@@ -29,11 +29,11 @@ ALTER TABLE stores ENABLE ROW LEVEL SECURITY;
 ALTER TABLE products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE product_variants ENABLE ROW LEVEL SECURITY;
 CREATE POLICY stores_tenant ON stores
-    USING (org_id = current_setting('app.current_org_id', TRUE)::BIGINT);
+    USING (org_id = NULLIF(current_setting('app.current_org_id', TRUE), '')::BIGINT);
 CREATE POLICY products_tenant ON products
     USING (store_id IN (
-        SELECT id FROM stores WHERE org_id = current_setting('app.current_org_id', TRUE)::BIGINT));
+        SELECT id FROM stores WHERE org_id = NULLIF(current_setting('app.current_org_id', TRUE), '')::BIGINT));
 CREATE POLICY variants_tenant ON product_variants
     USING (product_id IN (
         SELECT p.id FROM products p JOIN stores s ON p.store_id = s.id
-        WHERE s.org_id = current_setting('app.current_org_id', TRUE)::BIGINT));
+        WHERE s.org_id = NULLIF(current_setting('app.current_org_id', TRUE), '')::BIGINT));

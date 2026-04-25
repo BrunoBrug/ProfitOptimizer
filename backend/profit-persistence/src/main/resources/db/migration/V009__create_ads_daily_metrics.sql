@@ -13,4 +13,4 @@ CREATE TABLE ads_daily_metrics (
 SELECT create_hypertable('ads_daily_metrics', 'day');
 ALTER TABLE ads_daily_metrics ENABLE ROW LEVEL SECURITY;
 CREATE POLICY ads_metrics_tenant ON ads_daily_metrics
-    USING (org_id = current_setting('app.current_org_id', TRUE)::BIGINT);
+    USING (org_id = NULLIF(current_setting('app.current_org_id', TRUE), '')::BIGINT);

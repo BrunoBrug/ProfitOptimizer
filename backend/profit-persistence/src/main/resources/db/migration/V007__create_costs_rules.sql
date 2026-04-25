@@ -19,3 +19,19 @@ CREATE TABLE tax_rules (
     aliquota_pct   NUMERIC(5,4) NOT NULL DEFAULT 0.0800,
     effective_from DATE NOT NULL
 );
+
+ALTER TABLE product_fees ENABLE ROW LEVEL SECURITY;
+CREATE POLICY fees_tenant ON product_fees
+    USING (org_id = NULLIF(current_setting('app.current_org_id', TRUE), '')::BIGINT);
+
+ALTER TABLE tax_rules ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tax_rules_tenant ON tax_rules
+    USING (org_id = NULLIF(current_setting('app.current_org_id', TRUE), '')::BIGINT);
+
+ALTER TABLE product_costs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY costs_tenant ON product_costs
+    USING (variant_id IN (
+        SELECT pv.id FROM product_variants pv
+        JOIN products p ON pv.product_id = p.id
+        JOIN stores s ON p.store_id = s.id
+        WHERE s.org_id = NULLIF(current_setting('app.current_org_id', TRUE), '')::BIGINT));

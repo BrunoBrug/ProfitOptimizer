@@ -13,4 +13,4 @@ CREATE TABLE integrations (
 );
 ALTER TABLE integrations ENABLE ROW LEVEL SECURITY;
 CREATE POLICY integrations_tenant ON integrations
-    USING (org_id = current_setting('app.current_org_id', TRUE)::BIGINT);
+    USING (org_id = NULLIF(current_setting('app.current_org_id', TRUE), '')::BIGINT);

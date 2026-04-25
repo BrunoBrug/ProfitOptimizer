@@ -15,4 +15,4 @@ CREATE TABLE profit_ledger (
 SELECT create_hypertable('profit_ledger', 'day');
 ALTER TABLE profit_ledger ENABLE ROW LEVEL SECURITY;
 CREATE POLICY profit_ledger_tenant ON profit_ledger
-    USING (org_id = current_setting('app.current_org_id', TRUE)::BIGINT);
+    USING (org_id = NULLIF(current_setting('app.current_org_id', TRUE), '')::BIGINT);
