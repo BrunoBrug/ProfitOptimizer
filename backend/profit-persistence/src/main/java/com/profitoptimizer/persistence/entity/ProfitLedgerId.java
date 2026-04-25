@@ -18,6 +18,7 @@ public class ProfitLedgerId implements Serializable {
 
     @Override
     public boolean equals(Object o) {
+        if (this == o) return true;
         if (!(o instanceof ProfitLedgerId that)) return false;
         return Objects.equals(day, that.day) && Objects.equals(variantId, that.variantId);
     }
