@@ -10,3 +10,4 @@ logging:
   level:
     com.profitoptimizer: DEBUG
     org.flywaydb: INFO
+    org.springframework.batch: INFO
