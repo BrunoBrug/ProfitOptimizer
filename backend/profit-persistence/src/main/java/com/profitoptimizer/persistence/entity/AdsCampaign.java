@@ -11,18 +11,18 @@ public class AdsCampaign {
     private Long adsAccountId;
     @Column(name = "external_id", length = 100)
     private String externalId;
-    @Column(length = 500)
+    @Column(name = "name", length = 500)
     private String name;
     @Column(name = "channel_type", length = 50)
     private String channelType = "SHOPPING";
-    @Column(length = 30)
+    @Column(name = "status", length = 30)
     private String status = "ENABLED";
     @Column(name = "budget_micros")
     private Long budgetMicros;
 
     public Long getId() { return id; }
     public Long getAdsAccountId() { return adsAccountId; }
-    public void setAdsAccountId(Long id) { this.adsAccountId = id; }
+    public void setAdsAccountId(Long adsAccountId) { this.adsAccountId = adsAccountId; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getStatus() { return status; }
