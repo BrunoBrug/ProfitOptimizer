@@ -27,3 +27,5 @@ export const authApi = {
   login: (data: { email: string; password: string }) =>
     api.post("/api/auth/login", data).then((r) => r.data),
 };
+
+export default api;
