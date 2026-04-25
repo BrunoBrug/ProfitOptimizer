@@ -19,7 +19,7 @@ public class ProductVariant {
     private String externalVariantId;
     @Column(nullable = false, precision = 14, scale = 2)
     private BigDecimal price;
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", updatable = false, nullable = false)
     private Instant createdAt;
     @PrePersist
     protected void onCreate() { createdAt = Instant.now(); }

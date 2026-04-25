@@ -18,7 +18,7 @@ public class Product {
     private String category;
     @Column(nullable = false, length = 30)
     private String status = "active";
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", updatable = false, nullable = false)
     private Instant createdAt;
     @PrePersist
     protected void onCreate() { createdAt = Instant.now(); }

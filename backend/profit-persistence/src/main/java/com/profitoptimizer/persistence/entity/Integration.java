@@ -24,9 +24,9 @@ public class Integration {
     private Instant lastSyncAt;
     @Column(nullable = false, length = 30)
     private String status = "pending";
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", updatable = false, nullable = false)
     private Instant createdAt;
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
     @PrePersist
     protected void onCreate() { Instant now = Instant.now(); createdAt = now; updatedAt = now; }

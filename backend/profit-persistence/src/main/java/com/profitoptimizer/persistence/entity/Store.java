@@ -18,7 +18,7 @@ public class Store {
     private String domain;
     @Column(nullable = false, length = 10)
     private String currency = "BRL";
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", updatable = false, nullable = false)
     private Instant createdAt;
     @PrePersist
     protected void onCreate() { createdAt = Instant.now(); }
