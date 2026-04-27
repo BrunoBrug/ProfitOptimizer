@@ -68,7 +68,17 @@
       "Bash(cmd.exe /c \"python --version\")",
       "PowerShell(py *)",
       "PowerShell(pip install *)",
-      "PowerShell(code-review-graph *)"
+      "PowerShell(code-review-graph *)",
+      "Bash(pip install *)",
+      "Bash(pip show *)",
+      "Bash(python -c \"import site; print\\(site.getusersitepackages\\(\\)\\)\")",
+      "Bash(export PATH=\"$SCRIPTS_DIR:$PATH\")",
+      "Bash(echo 'export PATH=\"/c/Users/bruno/AppData/Local/Packages/PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0/LocalCache/local-packages/Python313/Scripts:$PATH\"')",
+      "Bash(code-review-graph --version)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "code-review-graph"
+  ],
+  "enableAllProjectMcpServers": true
 }
