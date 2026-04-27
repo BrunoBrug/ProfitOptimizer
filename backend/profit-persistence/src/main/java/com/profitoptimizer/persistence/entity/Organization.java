@@ -1,6 +1,8 @@
 package com.profitoptimizer.persistence.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import java.sql.Types;
 import java.time.Instant;
 
 @Entity
@@ -22,7 +24,8 @@ public class Organization {
     @Column(name = "fiscal_regime", nullable = false)
     private String fiscalRegime = "simples_nacional";
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "CHAR(3)")
+    @JdbcTypeCode(Types.CHAR)
     private String currency = "BRL";
 
     @Column(name = "created_at", nullable = false, updatable = false)

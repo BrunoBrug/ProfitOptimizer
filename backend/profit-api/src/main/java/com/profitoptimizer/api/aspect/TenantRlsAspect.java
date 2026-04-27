@@ -9,6 +9,9 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+// Kept for non-JPA @Transactional service methods that need set_config visibility.
+// The primary RLS enforcement (SET LOCAL ROLE profit_app) now happens in
+// TransactionConfig.JpaTransactionManager.doBegin(), which fires inside the real tx.
 @Aspect
 @Component
 @Order(Ordered.LOWEST_PRECEDENCE - 1)

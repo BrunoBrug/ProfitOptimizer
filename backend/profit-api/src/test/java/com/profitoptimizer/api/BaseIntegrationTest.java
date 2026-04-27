@@ -5,27 +5,27 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers
 public abstract class BaseIntegrationTest {
 
     @LocalServerPort
     protected int port;
 
-    static final DockerImageName TIMESCALE_IMAGE =
+    private static final DockerImageName TIMESCALE_IMAGE =
         DockerImageName.parse("timescale/timescaledb:2.17.1-pg16")
                        .asCompatibleSubstituteFor("postgres");
 
-    @Container
-    static PostgreSQLContainer<?> postgres =
-        new PostgreSQLContainer<>(TIMESCALE_IMAGE)
+    static final PostgreSQLContainer<?> postgres;
+
+    static {
+        postgres = new PostgreSQLContainer<>(TIMESCALE_IMAGE)
             .withDatabaseName("profitoptimizer_test")
             .withUsername("profit")
             .withPassword("profit_test");
+        postgres.start();
+    }
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
