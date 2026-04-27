@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/profitoptimizer
+    username: profit
+    password: profit_dev
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    com.profitoptimizer: DEBUG
+    org.flywaydb: INFO
+    org.springframework.batch: INFO

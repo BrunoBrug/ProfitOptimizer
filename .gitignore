@@ -8,3 +8,20 @@ frontend/dist/
 .env.local
 *.log
 .superpowers/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.swp
+*.swo
+
+# Vite env variants
+*.env.*.local
+
+# Local infra credentials
+infra/.env
+# Added by code-review-graph
+.code-review-graph/
